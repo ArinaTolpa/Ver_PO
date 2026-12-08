@@ -1,0 +1,467 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden; /* Убираем прокрутку страницы */
+}
+
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #e9eef5 100%);
+    color: #1a1a2e;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 12px 30px;
+    border-bottom: 1px solid rgba(0, 100, 100, 0.2);
+    flex-shrink: 0;
+}
+
+.header h1 {
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, #0066cc, #6600cc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    display: inline-block;
+}
+
+.header .subtitle {
+    color: #555;
+    font-size: 0.85rem;
+    margin-top: 5px;
+}
+
+.container {
+    flex: 1;
+    min-height: 0; /* важно для flex-сжатия */
+    padding: 15px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 20px;
+    height: 100%;
+    overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+    .layout {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+    }
+    body {
+        overflow: auto;
+    }
+}
+
+.video-section {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid #0066cc;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.video-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: #ddd;
+    flex-shrink: 0;
+}
+
+video, .debug-canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1);
+    object-fit: cover;
+}
+
+video {
+    z-index: 1;
+}
+
+.debug-canvas {
+    z-index: 2;
+    pointer-events: none;
+}
+
+.gesture-cursor {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border: 3px solid #0066cc;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: all 0.05s linear;
+    z-index: 100;
+    box-shadow: 0 0 10px rgba(0, 102, 204, 0.5);
+    background: rgba(0, 102, 204, 0.1);
+}
+
+.gesture-cursor::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 6px;
+    background: #0066cc;
+    border-radius: 50%;
+}
+
+.gesture-cursor.clicking {
+    width: 18px;
+    height: 18px;
+    border-color: #ff3366;
+    background: rgba(255, 51, 102, 0.3);
+    box-shadow: 0 0 15px #ff3366;
+}
+
+.control-panel {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 18px;
+    border: 1px solid rgba(0, 102, 204, 0.2);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    gap: 15px;
+}
+
+.panel-title {
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #0066cc;
+    display: inline-block;
+    color: #0066cc;
+}
+
+.presentation {
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.slides-container {
+    background: #f0f2f5;
+    border-radius: 16px;
+    overflow: hidden;
+    min-height: 160px;
+}
+
+.slide {
+    display: none;
+    padding: 20px;
+    background: white;
+    border-radius: 16px;
+    animation: fadeIn 0.5s ease;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.slide.active {
+    display: block;
+}
+
+.slide.hovered {
+    border: 2px solid #0066cc;
+    box-shadow: 0 0 15px rgba(0, 102, 204, 0.3);
+    transform: scale(1.01);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.slide h3 {
+    color: #0066cc;
+    margin-bottom: 12px;
+}
+
+.slide p {
+    color: #333;
+    line-height: 1.5;
+    margin: 8px 0;
+}
+
+.slide-indicators {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #bbb;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.indicator.active {
+    background: #0066cc;
+    width: 30px;
+    border-radius: 5px;
+}
+
+.indicator.hovered {
+    background: #0066cc !important;
+    transform: scale(1.2);
+}
+
+.buttons-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 5px;
+}
+
+.action-btn {
+    padding: 10px;
+    background: white;
+    border: 1.5px solid #0066cc;
+    color: #0066cc;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.action-btn:hover {
+    background: #0066cc;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+}
+
+.action-btn.hovered {
+    background: #0066cc !important;
+    color: white !important;
+    transform: scale(1.02) !important;
+    box-shadow: 0 0 12px rgba(0, 102, 204, 0.5) !important;
+}
+
+.zoom-area {
+    background: #f0f2f5;
+    border-radius: 16px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+.zoom-content {
+    font-size: 1rem;
+    transition: transform 0.1s ease-out;
+    color: #333;
+}
+
+.zoom-value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #0066cc;
+}
+
+.status-area {
+    background: #f0f2f5;
+    border-radius: 14px;
+    padding: 10px;
+}
+
+.status-text {
+    font-size: 0.9rem;
+    color: #0066cc;
+    font-weight: 500;
+}
+
+.gesture-history {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.gesture-badge {
+    background: #e6f0ff;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: #0066cc;
+    font-weight: 500;
+    animation: fadeInBadge 0.3s ease;
+}
+
+@keyframes fadeInBadge {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.camera-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.ctrl-btn {
+    flex: 1;
+    padding: 10px;
+    background: white;
+    border: 1.5px solid #0066cc;
+    color: #0066cc;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.ctrl-btn:hover:not(:disabled) {
+    background: #0066cc;
+    color: white;
+}
+
+.ctrl-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #e0e0e0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.stat-card {
+    background: #f0f2f5;
+    padding: 8px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.stat-label {
+    color: #555;
+    font-size: 0.7rem;
+}
+
+.stat-value {
+    color: #0066cc;
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.tutorial {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 25px;
+    max-width: 480px;
+    z-index: 1000;
+    border: 2px solid #0066cc;
+    display: none;
+    box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+}
+
+.tutorial.show {
+    display: block;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.tutorial h2 {
+    color: #0066cc;
+    margin-bottom: 20px;
+}
+
+.tutorial-gesture {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 15px 0;
+    padding: 10px;
+    background: #f5f7fa;
+    border-radius: 12px;
+}
+
+.tutorial-gesture .icon {
+    font-size: 2rem;
+}
+
+.close-tutorial {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #0066cc;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.debug-info {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    background: rgba(0,0,0,0.7);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-family: monospace;
+    color: #00ff99;
+    z-index: 999;
+    pointer-events: none;
+}
+
+/* Dataset recorder */
+.dataset-panel {
+    display: grid;
+    gap: 9px;
+    padding: 15px;
+    border: 1px solid #cbdcf5;
+    border-radius: 14px;
+    background: #f8fbff;
+}
+.dataset-panel h3 { margin: 0; color: #174a83; font-size: 1rem; }
+.dataset-help { margin: 0; color: #526174; font-size: .78rem; line-height: 1.45; }
+.dataset-label { font-size: .8rem; font-weight: 600; }
+.dataset-select { width: 100%; padding: 10px; border: 1px solid #b8c9df; border-radius: 9px; background: white; color: #24364b; }
+.dataset-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dataset-buttons #datasetClearBtn { grid-column: 1 / -1; }
+.dataset-buttons .ctrl-btn { min-width: 0; padding: 9px 6px; font-size: .78rem; }
+.dataset-status { font-size: .8rem; color: #174a83; line-height: 1.4; }
+.dataset-counts { padding: 8px; border-radius: 8px; background: #eaf1fb; color: #24364b; font: 600 .75rem/1.5 monospace; overflow-wrap: anywhere; }

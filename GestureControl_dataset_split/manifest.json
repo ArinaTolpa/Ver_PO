@@ -1,0 +1,54 @@
+{
+  "project": "GestureControl Pro",
+  "format": "CSV rows: 63 features f00-f62 + label + sessionId + capturedAt",
+  "source_files": [
+    {
+      "file": "Session_stable_01.json",
+      "sampleCount": 845,
+      "createdAt": "2026-12-02T12:21:14.625Z",
+      "labels_count": {
+        "palm": 214,
+        "pinch": 219,
+        "fist": 206,
+        "index_point": 206
+      },
+      "distinct_session_ids": 4
+    },
+    {
+      "file": "Session_stable_02.json",
+      "sampleCount": 827,
+      "createdAt": "2026-12-02T12:25:14.085Z",
+      "labels_count": {
+        "index_point": 204,
+        "palm": 208,
+        "pinch": 207,
+        "fist": 208
+      },
+      "distinct_session_ids": 4
+    },
+    {
+      "file": "Session_stable_03.json",
+      "sampleCount": 836,
+      "createdAt": "2026-12-02T12:48:18.160Z",
+      "labels_count": {
+        "palm": 214,
+        "pinch": 209,
+        "fist": 206,
+        "index_point": 207
+      },
+      "distinct_session_ids": 4
+    }
+  ],
+  "total_samples": 2508,
+  "all_labels_counts": {
+    "palm": 636,
+    "pinch": 635,
+    "fist": 620,
+    "index_point": 617
+  },
+  "B10_samples_counts": {
+    "index_point": 617,
+    "pinch": 635
+  },
+  "note": "Files are split by class and source capture. Before calling the B-10 data independent, confirm these samples were not used to train/validate the deployed model. Preserve session-level separation; do not randomly split adjacent frames across train and test."
+}

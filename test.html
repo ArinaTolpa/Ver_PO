@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaPipe Simple Test</title>
+    <style>
+        body {
+            background: #000;
+            color: #0f0;
+            font-family: monospace;
+            padding: 20px;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        video {
+            width: 640px;
+            height: 480px;
+            border: 2px solid #0f0;
+            transform: scaleX(-1);
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1);
+        }
+        .video-wrapper {
+            position: relative;
+            width: 640px;
+            height: 480px;
+            margin: 20px;
+        }
+        .info {
+            margin: 10px;
+            padding: 10px;
+            background: #111;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #0f0;
+            color: #000;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .status {
+            color: #ff0;
+        }
+        .error {
+            color: #f00;
+        }
+        .success {
+            color: #0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MediaPipe Hands - Простой тест</h1>
+        
+        <div class="video-wrapper">
+            <video id="video" autoplay playsinline muted width="640" height="480"></video>
+            <canvas id="canvas" width="640" height="480"></canvas>
+        </div>
+        
+        <button id="startBtn">▶ ЗАПУСТИТЬ КАМЕРУ</button>
+        
+        <div class="info" id="log">
+            <div>📋 Лог:</div>
+            <div id="logs">Ожидание запуска...</div>
+        </div>
+    </div>
+
+    <script>
+        // Получаем элементы
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const startBtn = document.getElementById('startBtn');
+        const logsDiv = document.getElementById('logs');
+        
+        // Функция для добавления сообщения в лог
+        function addLog(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'error' : (type === 'success' ? 'success' : 'status');
+            logsDiv.innerHTML += `<div class="${color}">[${time}] ${message}</div>`;
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        // Проверка загрузки библиотек
+        function checkLibraries() {
+            addLog('Проверка загрузки библиотек...');
+            
+            if (typeof Hands === 'undefined') {
+                addLog('❌ Hands не загружен! Проверьте подключение CDN', 'error');
+                return false;
+            }
+            addLog('✅ Hands загружен');
+            
+            if (typeof Camera === 'undefined') {
+                addLog('❌ Camera не загружен!', 'error');
+                return false;
+            }
+            addLog('✅ Camera загружен');
+            
+            if (typeof drawConnectors === 'undefined' || typeof drawLandmarks === 'undefined') {
+                addLog('❌ drawing_utils не загружен!', 'error');
+                return false;
+            }
+            addLog('✅ drawing_utils загружен');
+            
+            if (typeof HAND_CONNECTIONS === 'undefined') {
+                addLog('❌ HAND_CONNECTIONS не определен!', 'error');
+                return false;
+            }
+            addLog('✅ HAND_CONNECTIONS загружен');
+            
+            return true;
+        }
+        
+        // Проверка камеры
+        async function testCamera() {
+            addLog('Проверка камеры...');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                stream.getTracks().forEach(track => track.stop());
+                addLog('✅ Камера доступна', 'success');
+                return true;
+            } catch (error) {
+                addLog(`❌ Ошибка камеры: ${error.message}`, 'error');
+                return false;
+            }
+        }
+        
+        // Основная функция
+        async function start() {
+            addLog('========================================');
+            addLog('ЗАПУСК СИСТЕМЫ');
+            
+            // Проверяем библиотеки
+            if (!checkLibraries()) {
+                addLog('❌ Ошибка: библиотеки не загружены. Обновите страницу', 'error');
+                return;
+            }
+            
+            // Проверяем камеру
+            const cameraOk = await testCamera();
+            if (!cameraOk) {
+                addLog('❌ Ошибка: нет доступа к камере', 'error');
+                return;
+            }
+            
+            // Создаем объект Hands
+            addLog('Создание Hands...');
+            let hands;
+            try {
+                hands = new Hands({
+                    locateFile: (file) => {
+                        return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                    }
+                });
+                addLog('✅ Hands создан');
+            } catch (error) {
+                addLog(`❌ Ошибка создания Hands: ${error.message}`, 'error');
+                return;
+            }
+            
+            // Настройка Hands
+            addLog('Настройка Hands...');
+            try {
+                hands.setOptions({
+                    maxNumHands: 1,
+                    modelComplexity: 1,
+                    minDetectionConfidence: 0.5,
+                    minTrackingConfidence: 0.5
+                });
+                addLog('✅ Настройки применены');
+            } catch (error) {
+                addLog(`❌ Ошибка настройки: ${error.message}`, 'error');
+                return;
+            }
+            
+            // Обработка результатов
+            hands.onResults((results) => {
+                // Рисуем видео на canvas
+                if (results.image) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+                }
+                
+                // Рисуем руки
+                if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                    const landmarks = results.multiHandLandmarks[0];
+                    
+                    // Рисуем соединения
+                    if (typeof drawConnectors === 'function') {
+                        drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {
+                            color: '#00ff00',
+                            lineWidth: 2
+                        });
+                    }
+                    
+                    // Рисуем точки
+                    if (typeof drawLandmarks === 'function') {
+                        drawLandmarks(ctx, landmarks, {
+                            color: '#ff00ff',
+                            lineWidth: 1,
+                            radius: 3
+                        });
+                    }
+                    
+                    addLog('✋ РУКА ОБНАРУЖЕНА!', 'success');
+                    
+                    // Показываем координаты указательного пальца
+                    const indexTip = landmarks[8];
+                    addLog(`  Координаты указательного пальца: x=${indexTip.x.toFixed(3)}, y=${indexTip.y.toFixed(3)}`, 'info');
+                } else {
+                    // Не спамим сообщениями
+                }
+            });
+            
+            addLog('Создание камеры...');
+            
+            // Создаем и запускаем камеру
+            let camera;
+            try {
+                camera = new Camera(video, {
+                    onFrame: async () => {
+                        if (hands) {
+                            await hands.send({ image: video });
+                        }
+                    },
+                    width: 640,
+                    height: 480
+                });
+                addLog('✅ Камера создана');
+            } catch (error) {
+                addLog(`❌ Ошибка создания камеры: ${error.message}`, 'error');
+                return;
+            }
+            
+            // Запускаем камеру
+            addLog('Запуск камеры...');
+            try {
+                await camera.start();
+                addLog('✅ КАМЕРА ЗАПУЩЕНА!', 'success');
+                addLog('📢 ПОКАЖИТЕ РУКУ ПЕРЕД КАМЕРОЙ', 'success');
+                startBtn.disabled = true;
+                startBtn.textContent = '✅ ЗАПУЩЕНО';
+            } catch (error) {
+                addLog(`❌ Ошибка запуска камеры: ${error.message}`, 'error');
+            }
+        }
+        
+        // Добавляем обработчик кнопки
+        startBtn.onclick = start;
+        
+        // Проверяем, что библиотеки загрузились
+        window.addEventListener('load', () => {
+            addLog('Страница загружена');
+            addLog('Нажмите кнопку "ЗАПУСТИТЬ КАМЕРУ"');
+            
+            // Проверяем наличие библиотек
+            setTimeout(() => {
+                if (typeof Hands === 'undefined') {
+                    addLog('⚠️ ВНИМАНИЕ: Библиотеки MediaPipe не загружены!', 'error');
+                    addLog('⚠️ Проверьте подключение к интернету', 'error');
+                } else {
+                    addLog('✅ Библиотеки MediaPipe загружены успешно', 'success');
+                }
+            }, 1000);
+        });
+        
+        // Перехват ошибок
+        window.onerror = function(msg, url, line, col, error) {
+            addLog(`❌ ОШИБКА: ${msg} (строка ${line})`, 'error');
+            return false;
+        };
+    </script>
+</body>
+</html>

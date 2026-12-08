@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GestureControl Pro</title>
+
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="header">
+        <h1>Система жестового управления для веб-интерфейсов</h1>
+    </div>
+
+    <div class="container">
+        <div class="layout">
+            <div class="video-section">
+                <div class="video-wrap" id="videoWrap">
+                    <video id="webcam" autoplay playsinline muted></video>
+                    <canvas id="debug-canvas" class="debug-canvas"></canvas>
+                    <div class="gesture-cursor" id="gestureCursor"></div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <h3 class="panel-title">Управление жестами</h3>
+
+                <div class="presentation">
+                    <div class="slides-container" id="slidesContainer">
+                        <div class="slide active" data-slide="0">
+                            <h3>Слайд 1: Добро пожаловать</h3>
+                            <p>Система жестового управления позволяет управлять интерфейсом без использования мыши и клавиатуры.</p>
+                            <p>Просто покажите руку перед камерой и используйте жесты.</p>
+                        </div>
+
+                        <div class="slide" data-slide="1">
+                            <h3>Слайд 2: Доступные жесты</h3>
+                            <p>✊ Кулак — подтверждение/клик</p>
+                            <p>🖐️ Открытая ладонь — пауза/возобновление</p>
+                            <p>👉 Указательный палец — наведение</p>
+                            <p>🤏 Щипок — масштабирование</p>
+                            <p>↔️ Свайп — переключение слайдов</p>
+                        </div>
+
+                        <div class="slide" data-slide="2">
+                            <h3>Слайд 3: Особенности</h3>
+                            <p>1. Распознавание жестов в реальном времени</p>
+                            <p>2. Управление элементами интерфейса без мыши</p>
+                            <p>3. Визуализация ключевых точек кисти</p>
+                            <p>4. Поддержка наведения, клика, свайпа и масштабирования</p>
+                        </div>
+                    </div>
+
+                    <div class="slide-indicators" id="slideIndicators"></div>
+                </div>
+
+                <div class="buttons-grid">
+                    <button class="action-btn" id="confirmBtn">Подтвердить</button>
+                    <button class="action-btn" id="settingsBtn">Настройки</button>
+                    <button class="action-btn" id="infoBtn">Информация</button>
+                    <button class="action-btn" id="tutorialBtn">Туториал</button>
+                </div>
+
+                <div class="zoom-area">
+                    <div class="zoom-content" id="zoomContent">
+                        <div>Масштаб</div>
+                        <div class="zoom-value" id="zoomValue">100%</div>
+                    </div>
+                </div>
+
+                <div class="status-area">
+                    <div class="status-text" id="statusText">
+                        Статус: нажмите «Запустить камеру»
+                    </div>
+
+                    <div class="gesture-history" id="gestureHistory">
+                        <span class="gesture-badge">Готов к работе</span>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-label">FPS</div>
+                        <div class="stat-value" id="fpsValue">--</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Распознано жестов</div>
+                        <div class="stat-value" id="gestureCount">0</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Стабильность</div>
+                        <div class="stat-value" id="accuracyValue">--</div>
+                    </div>
+                </div>
+
+                <section class="dataset-panel" aria-labelledby="datasetTitle">
+                    <h3 id="datasetTitle">Сбор датасета для нейросети</h3>
+                    <p class="dataset-help">Запустите камеру, выберите жест и нажмите «Начать запись». Для класса none держите руку в нейтральном положении без целевого жеста.</p>
+                    <label class="dataset-label" for="datasetClass">Класс примеров</label>
+                    <select id="datasetClass" class="dataset-select">
+                        <option value="none">none — нет целевого жеста</option>
+                        <option value="palm">palm — открытая ладонь</option>
+                        <option value="pinch">pinch — щипок</option>
+                        <option value="fist">fist — кулак</option>
+                        <option value="index_point">index_point — указательный палец</option>
+                    </select>
+                    <div class="dataset-buttons">
+                        <button class="ctrl-btn" id="datasetRecordBtn" disabled>● Начать запись</button>
+                        <button class="ctrl-btn" id="datasetExportBtn">Экспорт JSON</button>
+                        <button class="ctrl-btn" id="datasetClearBtn">Очистить</button>
+                    </div>
+                    <div class="dataset-status" id="datasetStatus" role="status">Запустите камеру, чтобы начать сбор.</div>
+                    <div class="dataset-counts" id="datasetCounts">none: 0 · palm: 0 · pinch: 0 · fist: 0 · index_point: 0</div>
+                </section>
+
+                <div class="camera-controls">
+                    <button class="ctrl-btn" id="btnStart">▶ Запустить камеру</button>
+                    <button class="ctrl-btn" id="btnStop" disabled>⏹ Остановить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tutorial" id="tutorial">
+        <h2>Обучение жестам</h2>
+
+        <div class="tutorial-gesture">
+            <div class="icon">✊</div>
+            <div>
+                <strong>Кулак</strong><br>
+                Сожмите пальцы в кулак — выполняется клик по выбранному элементу.
+            </div>
+        </div>
+
+        <div class="tutorial-gesture">
+            <div class="icon">🖐️</div>
+            <div>
+                <strong>Открытая ладонь</strong><br>
+                Покажите раскрытую ладонь — система переходит в режим паузы или возобновляет работу.
+            </div>
+        </div>
+
+        <div class="tutorial-gesture">
+            <div class="icon">👉</div>
+            <div>
+                <strong>Указательный палец</strong><br>
+                Вытяните указательный палец — выполняется наведение виртуального курсора.
+            </div>
+        </div>
+
+        <div class="tutorial-gesture">
+            <div class="icon">🤏</div>
+            <div>
+                <strong>Щипок</strong><br>
+                Соедините большой и указательный пальцы — изменяется масштаб.
+            </div>
+        </div>
+
+        <div class="tutorial-gesture">
+            <div class="icon">↔️</div>
+            <div>
+                <strong>Свайп</strong><br>
+                Движение рукой влево или вправо — переключение слайдов.
+            </div>
+        </div>
+
+        <button class="close-tutorial" id="closeTutorialBtn">Понятно, начать</button>
+    </div>
+
+    <div class="debug-info" id="debugInfo">
+        Координаты: ---
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
